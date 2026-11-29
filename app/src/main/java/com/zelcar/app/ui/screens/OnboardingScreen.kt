@@ -1,6 +1,13 @@
 package com.zelcar.app.ui.screens
 
 import androidx.compose.foundation.border
+import com.zelcar.app.ui.components.SilverStage
+import com.zelcar.app.ui.components.CarSilhouette
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +32,7 @@ import com.zelcar.app.ui.components.ZButton
 import com.zelcar.app.ui.components.ZIcon
 import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import com.zelcar.app.ui.theme.kickerStyle
@@ -36,10 +44,19 @@ fun OnboardingScreen(vm: ZelcarViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        SilverStage(Modifier.fillMaxWidth().height(200.dp)) {
+            Row(
+                Modifier.padding(16.dp).background(z.ink, ZShape.pill).padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("ZelCar", style = headingStyle(16.sp).copy(fontWeight = FontWeight.Bold), color = Color(0xFFF1F5F9))
+            }
+            CarSilhouette(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).width(320.dp))
+        }
         Column {
             Text("BEM-VINDO", style = kickerStyle(), color = z.a700)
             Text(
-                "Cuide do seu carro sem planilha.", style = headingStyle(38.sp, -0.02f), color = z.text,
+                "Cuide do seu carro sem planilha.", style = headingStyle(38.sp, -0.035f).copy(fontWeight = FontWeight.Bold), color = z.text,
                 modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
             )
             Text(
@@ -59,7 +76,7 @@ fun OnboardingScreen(vm: ZelcarViewModel) {
                 }
             }
             Row(
-                Modifier.fillMaxWidth().border(1.dp, z.divider).clickable { vm.finishOnboarding(true) }.padding(16.dp),
+                Modifier.fillMaxWidth().border(1.dp, z.divider, ZShape.tile).clickable { vm.finishOnboarding(true) }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {

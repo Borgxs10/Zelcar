@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -40,18 +41,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zelcar.app.data.PhotoStore
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Borda tracejada (carro "em compra" na Garagem). */
-fun Modifier.dashedBorder(color: Color, width: Dp = 1.dp, dash: Dp = 5.dp, gap: Dp = 4.dp): Modifier = drawBehind {
+/** Borda tracejada arredondada (carro "em compra", estados vazios). */
+fun Modifier.dashedBorder(
+    color: Color, width: Dp = 1.dp, dash: Dp = 5.dp, gap: Dp = 4.dp, radius: Dp = 22.dp,
+): Modifier = drawBehind {
     val w = width.toPx()
-    drawRect(
+    drawRoundRect(
         color = color,
         topLeft = Offset(w / 2, w / 2),
         size = Size(size.width - w, size.height - w),
+        cornerRadius = CornerRadius(radius.toPx()),
         style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash.toPx(), gap.toPx()))),
     )
 }
@@ -77,7 +82,7 @@ fun ZSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
                 .offset(knobX, knobY)
                 .size(knobSize)
                 .clip(CircleShape)
-                .background(if (checked) z.bg else z.n500),
+                .background(if (checked) z.onAccent else z.n500),
         )
     }
 }
@@ -96,8 +101,9 @@ fun ProgressBar(
         modifier
             .fillMaxWidth()
             .height(height)
+            .clip(ZShape.pill)
             .background(track)
-            .then(if (bordered) Modifier.border(1.dp, Z.c.divider) else Modifier),
+            .then(if (bordered) Modifier.border(1.dp, Z.c.divider, ZShape.pill) else Modifier),
     ) {
         parts.forEach { (f, c) ->
             if (f > 0f) Box(Modifier.fillMaxHeight().weight(f).background(c))
@@ -111,7 +117,7 @@ fun ProgressBar(
 @Composable
 fun HatchedThumb(size: Dp = 54.dp) {
     val z = Z.c
-    Canvas(Modifier.size(size).border(1.dp, z.divider)) {
+    Canvas(Modifier.size(size).clip(ZShape.tile).border(1.dp, z.divider, ZShape.tile)) {
         val step = 8.dp.toPx()
         val stroke = 2.5.dp.toPx()
         val color = z.accent.copy(alpha = 0.22f)
@@ -132,7 +138,7 @@ fun PhotoThumb(path: String, size: Dp = 54.dp, onRemove: (() -> Unit)? = null) {
     val bmp: ImageBitmap? by produceState<ImageBitmap?>(null, path) {
         value = withContext(Dispatchers.IO) { PhotoStore.decodeThumb(path)?.asImageBitmap() }
     }
-    Box(Modifier.size(size).border(1.dp, z.divider)) {
+    Box(Modifier.size(size).clip(ZShape.tile).border(1.dp, z.divider, ZShape.tile)) {
         val b = bmp
         if (b != null) {
             Image(b, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size))
@@ -142,6 +148,7 @@ fun PhotoThumb(path: String, size: Dp = 54.dp, onRemove: (() -> Unit)? = null) {
                 Modifier
                     .align(Alignment.TopEnd)
                     .size(22.dp)
+                    .clip(CircleShape)
                     .background(z.ground.copy(alpha = 0.8f))
                     .clickable(onClick = onRemove),
                 contentAlignment = Alignment.Center,

@@ -23,6 +23,7 @@ import com.zelcar.app.ui.components.ZButton
 import com.zelcar.app.ui.components.ZIcon
 import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 
 /** Rodapé padrão das folhas: Cancelar / ação principal. */
 @Composable
@@ -43,7 +44,7 @@ fun PhotoRow(paths: List<String>, onPicked: (List<Uri>) -> Unit, onRemove: (Stri
     Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (paths.size < max) {
             Box(
-                Modifier.size(54.dp).border(1.dp, z.a400).clickable {
+                Modifier.size(54.dp).border(1.dp, z.a400, ZShape.tile).clickable {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 contentAlignment = Alignment.Center,

@@ -1,6 +1,6 @@
 # Zelcar para Android (Kotlin + Jetpack Compose)
 
-Implementação do protótipo "Zelcar · Android" (Material 3, tema claro/escuro, 17 telas) com o design system "Industry".
+Implementação do protótipo "Zelcar · Android" (Material 3, tema claro/escuro, 17 telas). Visual "Garagem": azul-marinho com acento azul, cartões arredondados, botões em pílula, barra de abas flutuante e o carro em destaque sobre um "estúdio" prata-azulado.
 
 ## Como abrir
 1. Android Studio Ladybug ou mais novo, JDK 17.
@@ -10,8 +10,8 @@ Implementação do protótipo "Zelcar · Android" (Material 3, tema claro/escuro
 ## Estrutura (`app/src/main/java/com/zelcar/app`)
 - `data/` Room (carros, gastos, lembretes, notas, checklist), DataStore (plano, preferências), dados de exemplo.
 - `domain/` formatação pt-BR, ranking de lembretes, custo/km, checklist de 23 itens.
-- `ui/theme` tokens do design system (claro/escuro) e fontes Barlow / Barlow Condensed.
-- `ui/components` blueprint, tags, botões, campos, ícones de traço, scanner de QR.
+- `ui/theme` tokens do design system (claro/escuro), raios (`ZShape`) e fontes Archivo (títulos) / Manrope (texto).
+- `ui/components` cartões, tags, botões, campos, ícones de traço, scanner de QR e `Stage.kt` (estúdio prata + silhueta do carro).
 - `ui/screens` onboarding, garagem, ficha, checklist, gastos, lembretes, diário, ajustes, pareamento, assinatura.
 - `ui/sheets` ModalBottomSheets: gasto, nota, problema, km, carro, transferência, relatório, seletor do checklist.
 - `work/` WorkManager: aviso diário agrupado de lembretes e resumo mensal. `report/` PDF com PdfDocument. `qr/` QR com ZXing.

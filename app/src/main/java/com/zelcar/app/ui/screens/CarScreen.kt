@@ -1,7 +1,18 @@
 package com.zelcar.app.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import com.zelcar.app.ui.theme.kickerStyle
+import com.zelcar.app.ui.theme.ZShape
+import com.zelcar.app.ui.components.zCard
+import com.zelcar.app.ui.components.SilverStage
+import com.zelcar.app.ui.components.ProgressBar
+import com.zelcar.app.ui.components.CarSilhouette
+import com.zelcar.app.domain.RankedReminder
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,9 +40,7 @@ import com.zelcar.app.ui.Dest
 import com.zelcar.app.ui.ZelcarViewModel
 import com.zelcar.app.ui.components.BtnKind
 import com.zelcar.app.ui.components.EmptyState
-import com.zelcar.app.ui.components.Kicker
 import com.zelcar.app.ui.components.Muted
-import com.zelcar.app.ui.components.ScreenTitle
 import com.zelcar.app.ui.components.SectionLabel
 import com.zelcar.app.ui.components.ZButton
 import com.zelcar.app.ui.components.ZIcon
@@ -61,29 +70,39 @@ fun CarScreen(state: AppState, vm: ZelcarViewModel) {
     val cpk = if (exp.isEmpty()) "—" else brl(costPerKm(exp, car.km, now))
 
     ScreenScroll {
-        ScreenHero(HeroKind.Car)
-        Body(top = 0) {
-            ScreenTitle(car.name, 32)
-            Muted(
-                car.year.toString() + (if (car.color != "—") " · ${car.color}" else "") + " · ${car.plate} · atualizado hoje",
-                size = 12.5f,
-            )
-            Box(Modifier.padding(top = 20.dp).fillMaxWidth().border(1.dp, z.divider).background(z.divider).padding(1.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Metric("Gasto no mês", brl0(cur), if (delta == null) "sem mês anterior" else (if (delta >= 0) "+" else "") + "$delta% vs. mês anterior", true,
-                            Modifier.weight(1f)) { vm.go(Dest.Finance) }
-                        Metric("Custo por km", cpk, "últimos 90 dias", false, Modifier.weight(1f))
-                    }
-                    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Metric("Quilometragem", nkm(car.km), "Atualizar agora", true, Modifier.weight(1f)) { vm.go(Dest.Km, push = true) }
-                        Metric(
-                            "Próxima revisão",
-                            next?.let { if (it.isKm) nkm(maxOf(0, it.remainKm ?: 0)) + " km" else "${it.days} dias" } ?: "—",
-                            next?.reminder?.label ?: "Sem lembretes", false, Modifier.weight(1f),
-                        ) { vm.go(Dest.Reminders) }
-                    }
+        Body(top = 8) {
+            SilverStage(Modifier.fillMaxWidth().height(230.dp)) {
+                Column(Modifier.padding(start = 20.dp, top = 20.dp)) {
+                    Text(
+                        (if (car.id == state.mainCarId) "PRINCIPAL" else "NA GARAGEM") + " · " + car.plate,
+                        style = kickerStyle(), color = z.ink.copy(alpha = 0.7f),
+                    )
+                    Text(
+                        car.name, style = headingStyle(30.sp, -0.035f).copy(fontWeight = FontWeight.Bold), color = z.ink,
+                        maxLines = 2, modifier = Modifier.padding(top = 4.dp, end = 20.dp),
+                    )
+                    Text(
+                        car.year.toString() + (if (car.color != "—") " · ${car.color}" else ""),
+                        style = bodyStyle(13.sp), color = z.ink.copy(alpha = 0.75f),
+                    )
                 }
+                CarSilhouette(Modifier.align(Alignment.BottomEnd).offset(x = 44.dp, y = (-14).dp).width(310.dp))
+            }
+            Row(Modifier.padding(top = 10.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Metric("Km atual", nkm(car.km), "Atualizar agora", true, Modifier.weight(1f)) { vm.go(Dest.Km, push = true) }
+                Metric("Custo por km", cpk, "últimos 90 dias", false, Modifier.weight(1f))
+            }
+            if (next != null) NextServiceCard(next, car.km, Modifier.padding(top = 10.dp)) { vm.go(Dest.Reminders) }
+            Row(Modifier.padding(top = 10.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Metric(
+                    "Gasto no mês", brl0(cur),
+                    if (delta == null) "sem mês anterior" else (if (delta >= 0) "+" else "") + "$delta% vs. mês anterior",
+                    true, Modifier.weight(1f),
+                ) { vm.go(Dest.Finance) }
+                Metric(
+                    "Pendências", pending.size.toString(),
+                    if (pending.isEmpty()) "tudo em dia" else "em até 45 dias", false, Modifier.weight(1f),
+                ) { vm.go(Dest.Reminders) }
             }
             SectionLabel("Verificações pendentes · ${pending.size}")
             pending.forEach { p ->
@@ -115,9 +134,13 @@ fun CarScreen(state: AppState, vm: ZelcarViewModel) {
                     Text("›", style = headingStyle(18.sp, 0f), color = z.text)
                 }
             }
-            Row(Modifier.padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ZButton(
+                "Registrar gasto", { vm.go(Dest.AddExpense, push = true) },
+                Modifier.padding(top = 22.dp).fillMaxWidth(), kind = BtnKind.Primary,
+            )
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ZButton("Transferir", { vm.go(Dest.Transfer, push = true) }, Modifier.weight(1f))
-                ZButton("Relatório", { vm.go(Dest.Report, push = true) }, Modifier.weight(1f))
+                ZButton("Relatório PDF", { vm.go(Dest.Report, push = true) }, Modifier.weight(1f))
             }
         }
     }
@@ -130,10 +153,41 @@ private fun Metric(
 ) {
     val z = Z.c
     Column(
-        modifier.background(z.bg).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(14.dp),
+        modifier.fillMaxHeight().zCard().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(16.dp),
     ) {
-        Kicker(label)
-        Text(value, style = headingStyle(28.sp, 0f), color = z.text, maxLines = 1)
-        Text(sub, style = bodyStyle(11.sp), color = if (accentSub) z.a700 else z.text.copy(alpha = 0.55f), maxLines = 2)
+        Text(label, style = bodyStyle(12.sp), color = z.text.copy(alpha = 0.6f))
+        Text(value, style = headingStyle(28.sp, -0.03f), color = z.text, maxLines = 1, modifier = Modifier.padding(top = 14.dp))
+        Text(sub, style = bodyStyle(11.5.sp), color = if (accentSub) z.a700 else z.text.copy(alpha = 0.55f), maxLines = 2)
+    }
+}
+
+/** Bloco largo do próximo serviço, com barra de progresso do intervalo. */
+@Composable
+private fun NextServiceCard(next: RankedReminder, km: Int, modifier: Modifier, onClick: () -> Unit) {
+    val z = Z.c
+    val r = next.reminder
+    val badge = if (next.isKm) nkm(maxOf(0, next.remainKm ?: 0)) + " km" else "${maxOf(0, next.days)} dias"
+    // Fração do intervalo já percorrida desde a última troca (só para lembretes por km).
+    val frac: Float? = if (next.isKm && r.everyKm > 0) ((km - r.lastKm).toFloat() / r.everyKm).coerceIn(0f, 1f) else null
+    Column(modifier.fillMaxWidth().zCard().clickable(onClick = onClick).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text("Próximo serviço", style = bodyStyle(12.sp), color = z.text.copy(alpha = 0.6f))
+                Text(r.label, style = headingStyle(19.sp, -0.02f), color = z.text, modifier = Modifier.padding(top = 2.dp))
+            }
+            Text(
+                badge, style = bodyStyle(12.sp, FontWeight.Bold), color = z.onAccent,
+                modifier = Modifier.background(z.accent, ZShape.pill).padding(horizontal = 11.dp, vertical = 6.dp),
+            )
+        }
+        if (frac != null) {
+            ProgressBar(listOf(frac to z.accent), height = 8.dp, modifier = Modifier.padding(top = 14.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Muted(nkm(r.lastKm) + " km", size = 12f)
+                Muted(nkm(r.lastKm + r.everyKm) + " km", size = 12f)
+            }
+        } else {
+            Muted(dueText(next), size = 12f, modifier = Modifier.padding(top = 8.dp))
+        }
     }
 }

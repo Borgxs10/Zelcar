@@ -56,6 +56,7 @@ import com.zelcar.app.ui.components.BtnKind
 import com.zelcar.app.ui.components.ZCheckBox
 import com.zelcar.app.ui.components.ZRow
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import kotlinx.coroutines.delay
@@ -107,7 +108,7 @@ fun TransferSheet(state: AppState, vm: ZelcarViewModel) {
             }
         }
         Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Blueprint(Modifier.size(168.dp).background(Color.White), padding = 12.dp) {
+            Blueprint(Modifier.size(168.dp), padding = 12.dp, fill = Color.White) {
                 val b = qr
                 if (b != null) Image(b, "QR Code de transferência", Modifier.fillMaxWidth(), filterQuality = FilterQuality.None)
             }
@@ -162,7 +163,7 @@ fun ReportSheet(state: AppState, vm: ZelcarViewModel) {
             }
         }
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.size(width = 72.dp, height = 96.dp).border(1.dp, z.divider).padding(7.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.size(width = 72.dp, height = 96.dp).border(1.dp, z.divider, ZShape.tile).padding(7.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Box(Modifier.fillMaxWidth(0.7f).height(7.dp).background(z.accent))
                 Box(Modifier.fillMaxWidth().height(3.dp).background(z.n300))
                 Box(Modifier.fillMaxWidth(0.88f).height(3.dp).background(z.n300))

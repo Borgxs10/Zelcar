@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -38,6 +39,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.zelcar.app.ui.components.BtnKind
 import com.zelcar.app.ui.components.ZButton
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import kotlinx.coroutines.launch
@@ -70,9 +72,9 @@ fun ZSheet(
         onDismissRequest = once,
         sheetState = state,
         shape = if (roundedTop) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp) else RectangleShape,
-        containerColor = z.bg,
+        containerColor = z.card,
         contentColor = z.text,
-        scrimColor = Scrim.copy(alpha = 0.32f),
+        scrimColor = Scrim.copy(alpha = 0.5f),
         tonalElevation = 0.dp,
         dragHandle = {
             Box(
@@ -93,7 +95,7 @@ fun ZSheet(
     }
 }
 
-/** Diálogo de confirmação do design: quadrado, borda fina, ações à direita. */
+/** Diálogo de confirmação: cartão arredondado, ações em pílula à direita. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ZDialog(spec: DialogSpec, onDismiss: () -> Unit) {
@@ -103,9 +105,9 @@ fun ZDialog(spec: DialogSpec, onDismiss: () -> Unit) {
             Modifier
                 .padding(horizontal = 24.dp)
                 .fillMaxWidth()
-                .background(z.bg)
-                .border(1.dp, z.divider)
-                .padding(20.dp),
+                .background(z.card, ZShape.cardLg)
+                .border(1.dp, z.divider, ZShape.cardLg)
+                .padding(22.dp),
         ) {
             Text(spec.title, style = headingStyle(22.sp), color = z.text)
             Text(
@@ -132,15 +134,16 @@ fun ZDialog(spec: DialogSpec, onDismiss: () -> Unit) {
     }
 }
 
-/** Snackbar do design: fundo "ground" escuro, ação DESFAZER em caixa-alta. */
+/** Snackbar: pílula escura flutuante, ação "Desfazer" em azul claro. */
 @Composable
 fun ZSnackbar(data: SnackbarData) {
     val z = Z.c
     Row(
         Modifier
             .fillMaxWidth()
-            .background(z.ground)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .background(z.ground, ZShape.pill)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), ZShape.pill)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -153,8 +156,8 @@ fun ZSnackbar(data: SnackbarData) {
         val action = data.visuals.actionLabel
         if (action != null) {
             Text(
-                action.uppercase(),
-                style = bodyStyle(13.sp).copy(letterSpacing = 0.06.em),
+                action,
+                style = bodyStyle(13.sp, FontWeight.Bold),
                 color = Color(0xFF9FC8F1),
                 textAlign = TextAlign.End,
                 modifier = Modifier

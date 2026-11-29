@@ -35,6 +35,7 @@ import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.components.ZTag
 import com.zelcar.app.ui.components.ZRow
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.kickerStyle
 
@@ -126,7 +127,7 @@ fun ChecklistScreen(state: AppState, vm: ZelcarViewModel) {
                 }
             }
             Row(
-                Modifier.padding(top = 20.dp).fillMaxWidth().border(1.dp, z.a400).background(z.a100)
+                Modifier.padding(top = 20.dp).fillMaxWidth().border(1.dp, z.a400, ZShape.tile).background(z.a100, ZShape.tile)
                     .clickable { if (!state.isPro) vm.go(Dest.Paywall, push = true) }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {

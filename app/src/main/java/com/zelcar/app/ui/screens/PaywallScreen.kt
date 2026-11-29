@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -121,8 +122,9 @@ private fun PlanCard(kicker: String, price: String, selected: Boolean, modifier:
     val line = if (selected) Color(0xFF9FC8F1) else Color.White.copy(alpha = 0.3f)
     Column(
         modifier
-            .background(if (selected) Color(0xFF9FC8F1).copy(alpha = 0.16f) else Color.Transparent)
-            .border(1.dp, line)
+            .clip(ZShape.tile)
+            .background(if (selected) Color(0xFF9FC8F1).copy(alpha = 0.16f) else Color.Transparent, ZShape.tile)
+            .border(1.dp, line, ZShape.tile)
             .clickable(onClick = onClick)
             .padding(14.dp),
     ) {

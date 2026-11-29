@@ -51,8 +51,8 @@ object ReportGenerator {
         val exp = expenses.filter { it.epochDay.toDate() >= cutoff }.sortedByDescending { it.epochDay }
         val nts = notes.filter { it.epochDay.toDate() >= cutoff }.sortedByDescending { it.epochDay }
 
-        val heading = ResourcesCompat.getFont(context, R.font.barlow_condensed_semibold) ?: Typeface.DEFAULT_BOLD
-        val body = ResourcesCompat.getFont(context, R.font.barlow_regular) ?: Typeface.DEFAULT
+        val heading = ResourcesCompat.getFont(context, R.font.archivo_semibold) ?: Typeface.DEFAULT_BOLD
+        val body = ResourcesCompat.getFont(context, R.font.manrope_regular) ?: Typeface.DEFAULT
         val w = PageWriter(heading, body)
 
         // Cabeçalho

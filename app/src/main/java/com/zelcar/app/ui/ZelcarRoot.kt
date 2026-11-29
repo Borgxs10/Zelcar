@@ -12,6 +12,20 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import com.zelcar.app.ui.theme.ZShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +41,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,12 +56,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,31 +99,16 @@ fun ZelcarRoot(vm: ZelcarViewModel) {
     }
 }
 
-/** Fundo do app: cor base + brilho radial azul, como nas classes .zlight/.zdark do protótipo. */
+/** Fundo do app: marinho com um brilho azul discreto no topo (claro: gelo azulado). */
 private fun Modifier.zelcarBackground(z: ZColors): Modifier = this
     .background(z.canvas)
     .drawBehind {
-        if (z.dark) {
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFF3B8FF0).copy(alpha = 0.38f), Color.Transparent),
-                    center = Offset(size.width * 0.85f, -size.height * 0.08f), radius = size.width * 1.1f,
-                ),
-            )
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFF2F6FD0).copy(alpha = 0.26f), Color.Transparent),
-                    center = Offset(-size.width * 0.1f, size.height), radius = size.width * 0.95f,
-                ),
-            )
-        } else {
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFF4F9AEB).copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(size.width * 0.9f, -size.height * 0.06f), radius = size.width * 0.95f,
-                ),
-            )
-        }
+        drawRect(
+            Brush.radialGradient(
+                listOf(Color(0xFF3B8FF0).copy(alpha = if (z.dark) 0.22f else 0.10f), Color.Transparent),
+                center = Offset(size.width * 0.85f, -size.height * 0.08f), radius = size.width * 1.1f,
+            ),
+        )
     }
 
 @Composable
@@ -179,6 +173,8 @@ private fun ZelcarScaffold(vm: ZelcarViewModel, state: AppState) {
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 ScreenHost(under, state, vm)
+                // Espaço ocupado pela barra de abas flutuante (sobe o FAB e o snackbar acima dela).
+                val navSpace = if (onboarding) 16.dp else 96.dp
                 val fab = if (screen.sheet) null else fabFor(under)
                 if (fab != null) {
                     ZFab(
@@ -191,17 +187,23 @@ private fun ZelcarScaffold(vm: ZelcarViewModel, state: AppState) {
                                 else -> vm.addReminder()
                             }
                         },
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                        modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding()
+                            .padding(end = 16.dp, bottom = navSpace),
                     )
                 }
                 SnackbarHost(
                     snackHost,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, bottom = navSpace),
                     snackbar = { ZSnackbar(it) },
                 )
-            }
-            if (!onboarding) {
-                ZBottomBar(selected = screen.tab, onSelect = { vm.go(Dest.rootOf(it)) })
+                if (!onboarding) {
+                    ZBottomBar(
+                        selected = screen.tab,
+                        onSelect = { vm.go(Dest.rootOf(it)) },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
             }
         }
 
@@ -262,26 +264,36 @@ private fun ZTopBar(
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .height(56.dp)
-            .drawBehind {
-                drawLine(z.divider, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-            }
-            .padding(start = 4.dp, end = 8.dp),
+            .height(64.dp)
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButtonBox(onNav) { ZIcon(if (back) ZIcons.Back else ZIcons.Menu, size = 22.dp, tint = z.text) }
+        IconButtonBox(onNav, if (back) "Voltar" else "Garagem") {
+            ZIcon(if (back) ZIcons.Back else ZIcons.Menu, size = 20.dp, tint = z.text)
+        }
         Text(
-            title, style = headingStyle(20.sp, 0.01f), color = z.text,
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1,
+            title, style = headingStyle(20.sp, -0.02f).copy(fontWeight = FontWeight.Bold), color = z.text,
+            modifier = Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1,
         )
-        IconButtonBox(onSync) { SyncIcon(syncing) }
-        IconButtonBox(onMore) { ZIcon(ZIcons.Dots, size = 22.dp, tint = z.text) }
+        IconButtonBox(onSync, "Sincronizar") { SyncIcon(syncing) }
+        Box(Modifier.width(8.dp))
+        IconButtonBox(onMore, "Configurações") { ZIcon(ZIcons.Dots, size = 20.dp, tint = z.text) }
     }
 }
 
 @Composable
-private fun IconButtonBox(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
+private fun IconButtonBox(onClick: () -> Unit, label: String, content: @Composable () -> Unit) {
+    val z = Z.c
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(z.card, CircleShape)
+            .border(1.dp, z.divider, CircleShape)
+            .clickable(onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }
 
 @Composable
@@ -300,33 +312,33 @@ private fun SyncIcon(syncing: Boolean) {
     }
 }
 
+/** Barra de abas em pílula flutuante: só ícones, a aba ativa vira um círculo no acento. */
 @Composable
-private fun ZBottomBar(selected: Tab?, onSelect: (Tab) -> Unit) {
+private fun ZBottomBar(selected: Tab?, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     val z = Z.c
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(z.surface)
+    Row(
+        modifier
             .navigationBarsPadding()
-            .drawBehind { drawLine(z.divider, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+            .padding(bottom = 16.dp)
+            .shadow(18.dp, ZShape.pill, ambientColor = Color.Black, spotColor = Color.Black)
+            .background(if (z.dark) Color(0xEB132A44) else Color(0xF2FFFFFF), ZShape.pill)
+            .border(1.dp, z.divider, ZShape.pill)
+            .padding(6.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp)) {
-            Tab.entries.forEach { tab ->
-                val on = tab == selected
-                val color = if (on) z.a900 else z.text.copy(alpha = 0.5f)
-                Column(
-                    Modifier.weight(1f).clickable { onSelect(tab) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .width(64.dp).height(32.dp)
-                            .background(if (on) z.a200 else Color.Transparent, RoundedCornerShape(16.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) { ZIcon(tab.icon, size = 24.dp, tint = color) }
-                    Text(tab.label, style = bodyStyle(12.sp), color = color, maxLines = 1)
-                }
+        Tab.entries.forEach { tab ->
+            val on = tab == selected
+            Box(
+                Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(if (on) z.accent else Color.Transparent, CircleShape)
+                    .selectable(selected = on, role = Role.Tab, onClick = { onSelect(tab) })
+                    .semantics { contentDescription = tab.label },
+                contentAlignment = Alignment.Center,
+            ) {
+                ZIcon(tab.icon, size = 22.dp, tint = if (on) z.onAccent else z.text.copy(alpha = 0.7f))
             }
         }
     }
@@ -337,21 +349,15 @@ private fun ZFab(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val z = Z.c
     Row(
         modifier
-            .shadowMd()
-            .background(z.accent, RectangleShape)
+            .shadow(14.dp, ZShape.pill, ambientColor = z.accent, spotColor = z.accent)
+            .clip(ZShape.pill)
+            .background(z.accent, ZShape.pill)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 15.dp),
+            .padding(start = 18.dp, end = 22.dp, top = 15.dp, bottom = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ZIcon(ZIcons.Plus, size = 21.dp, tint = z.bg)
-        Text(label, style = headingStyle(16.sp, 0.02f), color = z.bg)
+        ZIcon(ZIcons.Plus, size = 20.dp, tint = z.onAccent)
+        Text(label, style = bodyStyle(15.sp, FontWeight.Bold), color = z.onAccent)
     }
 }
-
-private fun Modifier.shadowMd(): Modifier = this.then(
-    Modifier.drawBehind {
-        // Sombra suave sob o FAB (--shadow-md), sem depender de elevação do Material.
-        drawRect(Color.Black.copy(alpha = 0.14f), topLeft = Offset(0f, 3.dp.toPx()), size = size)
-    },
-)

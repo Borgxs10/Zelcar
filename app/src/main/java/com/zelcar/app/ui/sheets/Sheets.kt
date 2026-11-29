@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,7 @@ import com.zelcar.app.ui.components.ZCategoryChip
 import com.zelcar.app.ui.components.ZCheckBox
 import com.zelcar.app.ui.components.ZField
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 
@@ -104,8 +106,9 @@ fun IssueSheet(state: AppState, vm: ZelcarViewModel) {
                 val on = f.issueSev == k
                 Box(
                     Modifier.weight(1f).height(48.dp)
-                        .background(if (on) z.a100 else Color.Transparent)
-                        .border(1.dp, if (on) z.accent else z.divider)
+                        .clip(ZShape.tile)
+                        .background(if (on) z.a100 else Color.Transparent, ZShape.tile)
+                        .border(1.dp, if (on) z.accent else z.divider, ZShape.tile)
                         .clickable { vm.form { it.copy(issueSev = k) } },
                     contentAlignment = Alignment.Center,
                 ) { Text(l, style = bodyStyle(14.sp), color = if (on) z.a800 else z.text) }
@@ -215,7 +218,7 @@ fun AddCarSheet(state: AppState, vm: ZelcarViewModel) {
             Text(
                 "O plano grátis guarda até 2 carros. Este seria o terceiro — assine o Pro para salvar.",
                 style = bodyStyle(12.5.sp), color = z.a800,
-                modifier = Modifier.padding(top = 14.dp).fillMaxWidth().background(z.a100).border(1.dp, z.a400)
+                modifier = Modifier.padding(top = 14.dp).fillMaxWidth().background(z.a100, ZShape.tile).border(1.dp, z.a400, ZShape.tile)
                     .clickable { vm.go(Dest.Paywall, push = true) }.padding(14.dp),
             )
         }

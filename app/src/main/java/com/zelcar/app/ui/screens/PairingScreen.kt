@@ -40,6 +40,7 @@ import com.zelcar.app.ui.components.ZButton
 import com.zelcar.app.ui.components.ZIcon
 import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import com.zelcar.app.ui.theme.kickerStyle
@@ -71,7 +72,7 @@ fun PairingScreen(state: AppState, vm: ZelcarViewModel) {
                 else "Abra zelcar.app no computador e aponte a câmera para o código que aparece na tela.",
                 style = bodyStyle(13.5.sp), color = z.text.copy(alpha = 0.7f),
             )
-            Blueprint(Modifier.padding(vertical = 20.dp).fillMaxWidth().aspectRatio(1f).background(z.ground), padding = 0.dp) {
+            Blueprint(Modifier.padding(vertical = 20.dp).fillMaxWidth().aspectRatio(1f), padding = 0.dp, fill = z.ground) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     if (scanning) QrScannerView({ vm.onPairCode(it) }, Modifier.fillMaxSize())
                     Box(Modifier.fillMaxWidth(0.62f).aspectRatio(1f).border(1.dp, Color.White.copy(alpha = 0.55f))) {
@@ -90,7 +91,7 @@ fun PairingScreen(state: AppState, vm: ZelcarViewModel) {
                     )
                 }
             }
-            Column(Modifier.fillMaxWidth().border(1.dp, z.divider).padding(14.dp)) {
+            Column(Modifier.fillMaxWidth().border(1.dp, z.divider, ZShape.tile).padding(14.dp)) {
                 Text("O QUE ACONTECE DEPOIS", style = kickerStyle(), color = z.text.copy(alpha = 0.5f))
                 listOf(
                     "O navegador passa a mostrar os mesmos carros deste aparelho.",

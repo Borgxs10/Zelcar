@@ -36,6 +36,7 @@ import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.components.ZRow
 import com.zelcar.app.ui.components.ZTag
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import com.zelcar.app.ui.theme.kickerStyle
@@ -108,7 +109,7 @@ fun RemindersScreen(state: AppState, vm: ZelcarViewModel) {
                 }
             }
             if (selected != null) {
-                Column(Modifier.padding(top = 20.dp).fillMaxWidth().border(1.dp, z.divider).padding(14.dp)) {
+                Column(Modifier.padding(top = 20.dp).fillMaxWidth().border(1.dp, z.divider, ZShape.tile).padding(14.dp)) {
                     Text("INTERVALO DE ${selected.reminder.label.uppercase()}", style = kickerStyle(), color = z.text.copy(alpha = 0.5f))
                     ZField("Nome", form.reminderLabel, { v -> vm.form { it.copy(reminderLabel = v) } }, Modifier.padding(top = 10.dp))
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

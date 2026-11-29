@@ -24,6 +24,7 @@ import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.components.ZRow
 import com.zelcar.app.ui.components.ZSwitch
 import com.zelcar.app.ui.theme.Z
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import com.zelcar.app.ui.theme.kickerStyle
@@ -36,7 +37,7 @@ fun SettingsScreen(state: AppState, vm: ZelcarViewModel) {
         Body(top = 20) {
             ScreenTitle("Configurações")
             Column(
-                Modifier.padding(top = 18.dp).fillMaxWidth().background(z.a100).border(1.dp, z.accent)
+                Modifier.padding(top = 18.dp).fillMaxWidth().background(z.a100, ZShape.tile).border(1.dp, z.accent, ZShape.tile)
                     .clickable { vm.go(Dest.Paywall, push = true) }.padding(16.dp),
             ) {
                 Text("PLANO", style = kickerStyle(), color = z.a700)
