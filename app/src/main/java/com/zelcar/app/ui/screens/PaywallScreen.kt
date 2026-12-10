@@ -38,6 +38,7 @@ import com.zelcar.app.ui.components.ZButton
 import com.zelcar.app.ui.components.ZIcon
 import com.zelcar.app.ui.components.ZIcons
 import com.zelcar.app.ui.components.pullUp
+import com.zelcar.app.ui.theme.ZShape
 import com.zelcar.app.ui.theme.bodyStyle
 import com.zelcar.app.ui.theme.headingStyle
 import com.zelcar.app.ui.theme.kickerStyle
